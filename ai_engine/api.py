@@ -66,6 +66,9 @@ def update_camera_source_in_db(cam_id, new_url):
     except Exception as e:
         print(f"Error updating DB for cam {cam_id}: {e}")
 
+_pantausemar_cache = {"html": None, "fetched_at": 0.0}
+_pantausemar_lock = threading.Lock()
+
 def fetch_pantausemar_stream_url(cam_name):
     # Mapping koordinat CCTV PantauSemar untuk gerbang tol
     mapping = {
@@ -80,10 +83,20 @@ def fetch_pantausemar_stream_url(cam_name):
         return None
     try:
         import requests, json
-        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-        r = requests.get('https://pantausemar.semarangkota.go.id/', headers=headers, timeout=6.0)
-        if r.status_code == 200:
-            text = r.text
+        text = None
+        with _pantausemar_lock:
+            now = time.time()
+            if _pantausemar_cache["html"] and (now - _pantausemar_cache["fetched_at"] < 30.0):
+                text = _pantausemar_cache["html"]
+            else:
+                headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+                r = requests.get('https://pantausemar.semarangkota.go.id/', headers=headers, timeout=8.0)
+                if r.status_code == 200:
+                    text = r.text
+                    _pantausemar_cache["html"] = text
+                    _pantausemar_cache["fetched_at"] = now
+
+        if text:
             pos = text.find(lat)
             if pos != -1:
                 obj_start = text.rfind('{"cctv_id"', 0, pos)
@@ -95,6 +108,16 @@ def fetch_pantausemar_stream_url(cam_name):
     except Exception as e:
         print(f"[{cam_name}] Error auto-fetching PantauSemar: {e}")
     return None
+
+def _http_stream_alive(url):
+    if not str(url).startswith(("http://", "https://")):
+        return True
+    try:
+        import requests
+        r = requests.get(url, timeout=4.0)
+        return r.status_code == 200
+    except Exception:
+        return False
 
 def get_camera_fallback_file(cam_name):
     # Cari rekaman lokal yang sesuai dengan nama kamera
@@ -120,29 +143,32 @@ def process_camera_loop(cam):
     fallback_path = get_camera_fallback_file(cam["name"])
     
     video_path = raw_source
+    cap = None
     if is_stream:
         print(f"[{cam['name']}] Menghubungkan ke live stream: {video_path}")
-        cap = cv2.VideoCapture(video_path)
-        ret_test, _ = cap.read() if cap.isOpened() else (False, None)
-        
+        stream_ok = _http_stream_alive(video_path)
+
         # Jika link lama gagal (misal 404 token expired), coba auto-resolve link baru dari PantauSemar
-        if not ret_test:
+        if not stream_ok:
             print(f"[{cam['name']}] [WARN] Live stream tidak merespons, mencoba auto-resolve link PantauSemar...")
             fresh_url = fetch_pantausemar_stream_url(cam["name"])
-            if fresh_url and fresh_url != video_path:
+            if fresh_url and fresh_url != video_path and _http_stream_alive(fresh_url):
                 print(f"[{cam['name']}] [AUTO-RESOLVER] Menemukan token baru: {fresh_url}")
-                cap.release()
                 video_path = fresh_url
                 raw_source = fresh_url
-                cap = cv2.VideoCapture(video_path)
-                ret_test, _ = cap.read() if cap.isOpened() else (False, None)
-                if ret_test:
-                    update_camera_source_in_db(cam["id"], fresh_url)
+                update_camera_source_in_db(cam["id"], fresh_url)
+                stream_ok = True
+
+        ret_test = False
+        if stream_ok:
+            cap = cv2.VideoCapture(video_path)
+            ret_test, _ = cap.read() if cap.isOpened() else (False, None)
 
         if not ret_test:
             print(f"[{cam['name']}] [WARN] Live stream offline/tidak merespons ({video_path}).")
             print(f"[{cam['name']}] Menggunakan rekaman lokal sebagai fallback: {fallback_path}")
-            cap.release()
+            if cap:
+                cap.release()
             video_path = fallback_path
             is_stream = False
             cap = cv2.VideoCapture(video_path)

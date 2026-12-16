@@ -201,7 +201,28 @@
         }
 
         .grid-2 {
-            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
+        }
+
+        @media (max-width: 900px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                padding: 1rem 1.25rem;
+            }
+            .navbar-menu {
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: flex-start;
+            }
+            .navbar-link {
+                font-size: 0.85rem;
+                padding: 0.4rem 0.75rem;
+            }
+            .container {
+                padding: 1.25rem;
+            }
         }
 
         /* Animations */
@@ -234,6 +255,53 @@
         }
         .leaflet-popup-close-button {
             color: var(--text-secondary) !important;
+        }
+
+        /* Sleek Custom Tooltip (replaces native white browser title box) */
+        [data-tooltip]:not(.zoom-btn) {
+            position: relative;
+        }
+
+        [data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            right: calc(100% + 8px);
+            top: 50%;
+            transform: translateY(-50%) translateX(4px);
+            background: rgba(15, 23, 42, 0.92);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px);
+            padding: 0.32rem 0.65rem;
+            border-radius: 8px;
+            font-family: var(--font-family);
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+            z-index: 1200;
+        }
+
+        [data-tooltip]:hover::after,
+        [data-tooltip]:focus-visible::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        [data-tooltip][data-tooltip-pos="bottom"]::after {
+            right: 0;
+            top: calc(100% + 8px);
+            transform: translateY(-4px);
+        }
+
+        [data-tooltip][data-tooltip-pos="bottom"]:hover::after,
+        [data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after {
+            transform: translateY(0);
         }
     </style>
     @yield('styles')

@@ -3,6 +3,7 @@
 @section('title', 'Analisis Statistik Kendaraan')
 
 @section('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>
     .filter-section {
         margin-bottom: 2rem;
@@ -325,29 +326,255 @@
         height: 300px;
         width: 100%;
     }
+
+    /* Single Calendar Range Picker for Daily Trend */
+    .daily-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        margin-left: 1.75rem;
+        margin-right: 0.5rem;
+    }
+
+    .date-range-form {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .single-calendar-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: var(--input-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 0.35rem 0.7rem;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .single-calendar-pill:hover,
+    .single-calendar-pill:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .single-calendar-input {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: 0.78rem;
+        font-weight: 600;
+        font-family: var(--font-family);
+        cursor: pointer;
+        outline: none;
+        width: 158px;
+        padding: 0;
+    }
+
+    .date-range-badge {
+        padding: 0.16rem 0.48rem;
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.14);
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.7rem;
+        white-space: nowrap;
+    }
+
+    .date-reset-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+    .date-reset-icon:hover {
+        color: var(--text-primary);
+        border-color: var(--accent);
+        background: rgba(59, 130, 246, 0.08);
+    }
+
+    /* Flatpickr Theme Integration */
+    .flatpickr-calendar {
+        background: var(--popup-bg) !important;
+        border: 1px solid var(--card-border) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28) !important;
+        font-family: var(--font-family) !important;
+        padding: 6px !important;
+    }
+
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    .flatpickr-weekdays,
+    span.flatpickr-weekday {
+        background: transparent !important;
+        color: var(--text-primary) !important;
+    }
+
+    span.flatpickr-weekday {
+        color: var(--text-secondary) !important;
+        font-weight: 600 !important;
+    }
+
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+        color: var(--text-primary) !important;
+        fill: var(--text-primary) !important;
+    }
+
+    .flatpickr-day {
+        color: var(--text-primary) !important;
+        border-radius: 8px !important;
+        font-weight: 500 !important;
+    }
+
+    .flatpickr-day:hover:not(.flatpickr-disabled) {
+        background: rgba(59, 130, 246, 0.16) !important;
+        border-color: transparent !important;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange {
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+
+    .flatpickr-day.inRange {
+        background: rgba(59, 130, 246, 0.18) !important;
+        border-color: transparent !important;
+        box-shadow: -5px 0 0 rgba(59, 130, 246, 0.18), 5px 0 0 rgba(59, 130, 246, 0.18) !important;
+    }
+
+    .flatpickr-day.flatpickr-disabled,
+    .flatpickr-day.flatpickr-disabled:hover {
+        color: var(--text-secondary) !important;
+        opacity: 0.24 !important;
+        cursor: not-allowed !important;
+        background: transparent !important;
+        text-decoration: line-through;
+    }
+
+    .fp-range-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0.6rem 0.35rem;
+        margin-top: 0.25rem;
+        border-top: 1px solid var(--card-border);
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+    }
+
+    .fp-reselect-btn {
+        background: none;
+        border: 1px solid var(--card-border);
+        color: var(--accent);
+        border-radius: 6px;
+        padding: 0.15rem 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .fp-reselect-btn:hover {
+        background: rgba(59, 130, 246, 0.1);
+    }
+
+    .filter-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .export-csv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--accent-green);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 10px;
+        padding: 0.6rem 1.05rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .export-csv-btn:hover {
+        background: var(--accent-green);
+        color: #ffffff;
+        border-color: var(--accent-green);
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+        .daily-header-bar {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .filter-actions {
+            width: 100%;
+        }
+        .filter-actions form,
+        .filter-actions .form-select {
+            flex: 1;
+            min-width: 200px;
+        }
+    }
 </style>
 @endsection
 
 @section('content')
 <div class="filter-section">
     <div class="page-header">
-        <h1>Dashboard Analisa Kendaraan</h1>
+        <h1>Dashboard Analisis Kendaraan</h1>
         <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem;">
             Waktu Sekarang: <span class="live-clock">{{ \Carbon\Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s') }}</span> WIB | Terakhir diupdate: {{ \Carbon\Carbon::now('Asia/Jakarta')->format('H:i') }} WIB
         </p>
     </div>
     
-    <!-- Filter form -->
-    <form action="{{ route('analytics') }}" method="GET" id="filter-form">
-        <select name="camera_id" class="form-select" onchange="document.getElementById('filter-form').submit();">
-            <option value="">Semua Gerbang Tol (Agregat)</option>
-            @foreach($cameras as $camera)
-                <option value="{{ $camera->id }}" {{ $cameraId == $camera->id ? 'selected' : '' }}>
-                    Gerbang Tol {{ $camera->name }}
-                </option>
-            @endforeach
-        </select>
-    </form>
+    <!-- Filter & Export actions -->
+    <div class="filter-actions">
+        <form action="{{ route('analytics') }}" method="GET" id="filter-form">
+            <input type="hidden" name="start_date" value="{{ $startDateStr }}">
+            <input type="hidden" name="end_date" value="{{ $endDateStr }}">
+            <select name="camera_id" class="form-select" onchange="document.getElementById('filter-form').submit();">
+                <option value="">Semua Gerbang Tol (Agregat)</option>
+                @foreach($cameras as $camera)
+                    <option value="{{ $camera->id }}" {{ $cameraId == $camera->id ? 'selected' : '' }}>
+                        Gerbang Tol {{ $camera->name }}
+                    </option>
+                @endforeach
+            </select>
+        </form>
+        <a href="{{ route('analytics.export', array_filter(['camera_id' => $cameraId, 'start_date' => $startDateStr, 'end_date' => $endDateStr])) }}"
+           class="export-csv-btn" title="Unduh rekap statistik harian dan bulanan dalam format CSV">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Ekspor CSV</span>
+        </a>
+    </div>
 </div>
 
 <!-- DATA KENDARAAN (DENGAN PILIHAN HARIAN / BULANAN) -->
@@ -476,7 +703,7 @@
 <div style="margin-bottom: 1rem;">
     <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--text-primary);">
         <i class="fa-solid fa-chart-line" style="color: var(--accent); margin-right: 0.5rem;"></i>
-        Otomatis Statistik Tren Kendaraan (Traffic Growth)
+        Ringkasan Pertumbuhan Lalu Lintas (Traffic Growth)
     </h3>
     <div style="font-size: 0.8rem; color: var(--text-secondary); margin-left: 1.75rem;">
         Diupdate: {{ \Carbon\Carbon::now('Asia/Jakarta')->format('H:i') }} WIB
@@ -567,24 +794,30 @@
             <i class="fa-solid fa-chart-area"></i>
             <span>Tren Lalu Lintas Harian (kend./hari)</span>
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 1rem; margin-left: 1.75rem; margin-right: 1.75rem;">
+        <div class="daily-header-bar">
             <span>
-                @if($page == 1)
-                    15 Hari Terakhir
-                @else
-                    Hari {{ ($page - 1) * 15 + 1 }} - {{ $page * 15 }} Terakhir
-                @endif
+                {{ \Carbon\Carbon::parse($startDateStr)->locale('id')->isoFormat('D MMM YYYY') }} – {{ \Carbon\Carbon::parse($endDateStr)->locale('id')->isoFormat('D MMM YYYY') }}
                 | Diupdate: {{ \Carbon\Carbon::now('Asia/Jakarta')->format('H:i') }} WIB
             </span>
-            <div style="display: flex; gap: 0.5rem;">
-                <!-- Mundur ke masa lalu (page + 1), panah kiri -->
-                <a href="{{ request()->fullUrlWithQuery(['page' => $page + 1]) }}" style="padding: 0.2rem 0.6rem; border: 1px solid var(--card-border); border-radius: 4px; text-decoration: none; color: var(--text-primary); transition: background 0.2s;"><i class="fa-solid fa-chevron-left"></i> Mundur</a>
-                
-                <!-- Maju ke masa sekarang (page - 1), panah kanan -->
-                @if($page > 1)
-                    <a href="{{ request()->fullUrlWithQuery(['page' => $page - 1]) }}" style="padding: 0.2rem 0.6rem; border: 1px solid var(--card-border); border-radius: 4px; text-decoration: none; color: var(--text-primary); transition: background 0.2s;">Maju <i class="fa-solid fa-chevron-right"></i></a>
+            <form action="{{ route('analytics') }}" method="GET" class="date-range-form" id="date-range-form">
+                @if($cameraId)
+                    <input type="hidden" name="camera_id" value="{{ $cameraId }}">
                 @endif
-            </div>
+                <input type="hidden" name="start_date" id="start_date" value="{{ $startDateStr }}">
+                <input type="hidden" name="end_date" id="end_date" value="{{ $endDateStr }}">
+
+                <div class="single-calendar-pill" id="calendar-pill" title="Pilih rentang tanggal (2–15 hari)">
+                    <i class="fa-regular fa-calendar-days" style="color: var(--accent); font-size: 0.85rem;"></i>
+                    <input type="text" id="date-range-picker" class="single-calendar-input"
+                           value="{{ \Carbon\Carbon::parse($startDateStr)->locale('id')->isoFormat('D MMM') }} – {{ \Carbon\Carbon::parse($endDateStr)->locale('id')->isoFormat('D MMM YYYY') }}"
+                           readonly aria-label="Pilih rentang tanggal">
+                    <span class="date-range-badge" id="date-range-days">{{ $daysCount }} Hari</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; color: var(--text-secondary);"></i>
+                </div>
+                <a href="{{ route('analytics', $cameraId ? ['camera_id' => $cameraId] : []) }}" class="date-reset-icon" title="Reset ke 15 hari terakhir">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </form>
         </div>
         <div class="chart-box">
             <canvas id="dailyChart"></canvas>
@@ -606,7 +839,7 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card" style="margin-bottom: 1.5rem;">
     <div class="card-title" style="margin-bottom: 0.5rem;">
         <i class="fa-solid fa-chart-column"></i>
         <span>Tren Lalu Lintas Mingguan (kend./minggu)</span>
@@ -618,11 +851,28 @@
         <canvas id="weeklyChart"></canvas>
     </div>
 </div>
+
+@if(!$cameraId)
+<div class="card">
+    <div class="card-title" style="margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-code-compare"></i>
+        <span>Perbandingan Volume Antar Gerbang Tol (Bulan Ini)</span>
+    </div>
+    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 1rem; margin-left: 1.75rem;">
+        Kontribusi 5 Gerbang Tol Berdasarkan Kategori Kendaraan | Diupdate: {{ \Carbon\Carbon::now('Asia/Jakarta')->format('H:i') }} WIB
+    </div>
+    <div class="chart-box" style="height: 320px;">
+        <canvas id="gateComparisonChart"></canvas>
+    </div>
+</div>
+@endif
 @endsection
 
 @section('scripts')
-<!-- Chart.js Library -->
+<!-- Chart.js & Flatpickr Library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
 
 <script>
     // Global Chart.js defaults configuration
@@ -715,6 +965,111 @@
         });
     });
 
+    // --- SINGLE CALENDAR RANGE PICKER (MIN 2 HARI, MAX 15 HARI) ---
+    (function () {
+        const form = document.getElementById('date-range-form');
+        const pill = document.getElementById('calendar-pill');
+        const pickerInput = document.getElementById('date-range-picker');
+        const startHidden = document.getElementById('start_date');
+        const endHidden = document.getElementById('end_date');
+
+        if (!form || !pickerInput || !startHidden || !endHidden || typeof flatpickr === 'undefined') return;
+
+        const initialStart = startHidden.value;
+        const initialEnd = endHidden.value;
+        const maxDateStr = @json($maxDateStr);
+        const msPerDay = 86400000;
+
+        function dayKey(d) {
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        }
+
+        function formatYMD(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        let footerHintEl = null;
+        let reselectBtnEl = null;
+
+        const fp = flatpickr(pickerInput, {
+            mode: 'range',
+            locale: 'id',
+            dateFormat: 'Y-m-d',
+            maxDate: maxDateStr,
+            defaultDate: [initialStart, initialEnd],
+            disableMobile: true,
+            positionElement: pill,
+            onReady: function (selectedDates, dateStr, instance) {
+                const footer = document.createElement('div');
+                footer.className = 'fp-range-footer';
+
+                footerHintEl = document.createElement('span');
+                footerHintEl.textContent = 'Pilih tanggal awal (2–15 hari)';
+
+                reselectBtnEl = document.createElement('button');
+                reselectBtnEl.type = 'button';
+                reselectBtnEl.className = 'fp-reselect-btn';
+                reselectBtnEl.textContent = 'Pilih Ulang';
+                reselectBtnEl.style.display = 'none';
+                reselectBtnEl.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    instance.set('disable', []);
+                    instance.clear();
+                    footerHintEl.textContent = 'Pilih tanggal awal (2–15 hari)';
+                    reselectBtnEl.style.display = 'none';
+                });
+
+                footer.appendChild(footerHintEl);
+                footer.appendChild(reselectBtnEl);
+                instance.calendarContainer.appendChild(footer);
+
+                // Tampilkan format ringkas yang rapi di pill
+                pickerInput.value = @json(\Carbon\Carbon::parse($startDateStr)->locale('id')->isoFormat('D MMM') . ' – ' . \Carbon\Carbon::parse($endDateStr)->locale('id')->isoFormat('D MMM YYYY'));
+            },
+            onOpen: function (selectedDates, dateStr, instance) {
+                instance.set('disable', []);
+                if (footerHintEl) footerHintEl.textContent = 'Pilih tanggal awal (2–15 hari)';
+                if (reselectBtnEl) reselectBtnEl.style.display = 'none';
+            },
+            onChange: function (selectedDates, dateStr, instance) {
+                if (selectedDates.length === 1) {
+                    const anchorMs = dayKey(selectedDates[0]);
+                    instance.set('disable', [
+                        function (date) {
+                            const diffDays = Math.round((dayKey(date) - anchorMs) / msPerDay);
+                            // Hanya nyalakan 2 s/d 15 hari dari tanggal pertama
+                            return Math.abs(diffDays) < 1 || Math.abs(diffDays) > 14;
+                        }
+                    ]);
+                    if (footerHintEl) footerHintEl.textContent = 'Pilih tanggal akhir (maks. 15 hari)';
+                    if (reselectBtnEl) reselectBtnEl.style.display = 'inline-block';
+                } else if (selectedDates.length === 2) {
+                    const s = formatYMD(selectedDates[0]);
+                    const e = formatYMD(selectedDates[1]);
+                    startHidden.value = s;
+                    endHidden.value = e;
+                    form.submit();
+                }
+            },
+            onClose: function (selectedDates, dateStr, instance) {
+                if (selectedDates.length !== 2) {
+                    instance.set('disable', []);
+                    instance.setDate([initialStart, initialEnd], false);
+                    pickerInput.value = @json(\Carbon\Carbon::parse($startDateStr)->locale('id')->isoFormat('D MMM') . ' – ' . \Carbon\Carbon::parse($endDateStr)->locale('id')->isoFormat('D MMM YYYY'));
+                }
+            }
+        });
+
+        pill.addEventListener('click', function (e) {
+            if (e.target !== pickerInput) {
+                fp.open();
+            }
+        });
+    })();
+
     // --- 1. DAILY CHART ---
     const dailyCtx = document.getElementById('dailyChart').getContext('2d');
     
@@ -728,6 +1083,7 @@
     const dailyMotos = @json($dailyMotos);
     const dailyBuses = @json($dailyBuses);
     const dailyTrucks = @json($dailyTrucks);
+    const dailyMeta = @json($dailyMeta);
     
     // Calculate total daily for visual line
     const dailyTotals = dailyCars.map((val, idx) => val + dailyMotos[idx] + dailyBuses[idx] + dailyTrucks[idx]);
@@ -746,6 +1102,9 @@
                     tension: 0.35,
                     borderWidth: 2,
                     pointBackgroundColor: '#3b82f6',
+                    pointRadius: 4,
+                    pointHoverRadius: 6.5,
+                    pointHitRadius: 12,
                 },
                 {
                     label: 'Mobil',
@@ -754,7 +1113,10 @@
                     fill: false,
                     tension: 0.3,
                     borderWidth: 1.5,
-                    pointRadius: 2,
+                    pointBackgroundColor: '#10b981',
+                    pointRadius: 3,
+                    pointHoverRadius: 5.5,
+                    pointHitRadius: 12,
                 },
                 {
                     label: 'Motor',
@@ -763,7 +1125,10 @@
                     fill: false,
                     tension: 0.3,
                     borderWidth: 1.5,
-                    pointRadius: 2,
+                    pointBackgroundColor: '#f59e0b',
+                    pointRadius: 3,
+                    pointHoverRadius: 5.5,
+                    pointHitRadius: 12,
                 },
                 {
                     label: 'Bus',
@@ -772,7 +1137,10 @@
                     fill: false,
                     tension: 0.3,
                     borderWidth: 1.5,
-                    pointRadius: 2,
+                    pointBackgroundColor: '#8b5cf6',
+                    pointRadius: 3,
+                    pointHoverRadius: 5.5,
+                    pointHitRadius: 12,
                 },
                 {
                     label: 'Truk',
@@ -781,15 +1149,38 @@
                     fill: false,
                     tension: 0.3,
                     borderWidth: 1.5,
-                    pointRadius: 2,
+                    pointBackgroundColor: '#ef4444',
+                    pointRadius: 3,
+                    pointHoverRadius: 5.5,
+                    pointHitRadius: 12,
                 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: {
+                mode: 'nearest',
+                intersect: true
+            },
             plugins: {
-                legend: { position: 'top', labels: { boxWidth: 12, padding: 15 } }
+                legend: { position: 'top', labels: { boxWidth: 12, padding: 15 } },
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            if (!items.length) return '';
+                            const idx = items[0].dataIndex;
+                            const lbl = dailyLabels[idx];
+                            return Array.isArray(lbl) ? `${lbl[0]}, ${lbl[1]}` : lbl;
+                        },
+                        label: function(item) {
+                            const dsLabel = item.dataset.label || '';
+                            const metricLabel = dsLabel === 'Total Kendaraan' ? 'Total Kendaraan' : `Total ${dsLabel}`;
+                            const formattedVal = new Intl.NumberFormat('id-ID').format(item.parsed.y);
+                            return ` ${metricLabel}: ${formattedVal}`;
+                        }
+                    }
+                }
             },
             scales: {
                 y: { beginAtZero: true, grid: { drawBorder: false } },
@@ -911,6 +1302,42 @@
             }
         }
     });
+
+    // --- 4. GATE COMPARISON CHART (Aggregate mode only - Grouped Vertical Bars) ---
+    const gateCompCanvas = document.getElementById('gateComparisonChart');
+    if (gateCompCanvas) {
+        const gateLabels = @json($gateComparisonLabels);
+        const gateCars = @json($gateComparisonCars);
+        const gateMotos = @json($gateComparisonMotos);
+        const gateBuses = @json($gateComparisonBuses);
+        const gateTrucks = @json($gateComparisonTrucks);
+        const gateTotals = @json($gateComparisonTotals);
+
+        new Chart(gateCompCanvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: gateLabels,
+                datasets: [
+                    { label: 'Total Kendaraan', data: gateTotals, backgroundColor: '#3b82f6', borderRadius: 4 },
+                    { label: 'Mobil', data: gateCars, backgroundColor: '#10b981', borderRadius: 4 },
+                    { label: 'Motor', data: gateMotos, backgroundColor: '#f59e0b', borderRadius: 4 },
+                    { label: 'Bus', data: gateBuses, backgroundColor: '#8b5cf6', borderRadius: 4 },
+                    { label: 'Truk', data: gateTrucks, backgroundColor: '#ef4444', borderRadius: 4 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, padding: 15 } }
+                },
+                scales: {
+                    y: { beginAtZero: true },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
 
     // --- LIVE CLOCK UPDATER ---
     setInterval(() => {

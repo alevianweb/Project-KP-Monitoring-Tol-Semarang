@@ -6,7 +6,7 @@
 <style>
     .grid-container {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
         gap: 1.5rem;
         margin-bottom: 2rem;
     }
@@ -42,7 +42,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: rgba(0, 0, 0, 0.2);
+        background: var(--item-bg);
         border-bottom: 1px solid var(--card-border);
     }
 
@@ -68,14 +68,83 @@
         object-fit: cover;
     }
 
+    .zoom-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.65);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        padding: 7px 9px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s, transform 0.15s;
+        z-index: 10;
+    }
+
+    .zoom-btn:hover {
+        background: rgba(59, 130, 246, 0.85);
+        transform: scale(1.05);
+    }
+
+    .zoom-modal {
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+
+    .zoom-modal-title {
+        color: #ffffff;
+        margin-bottom: 1rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+
+    .zoomed-video {
+        max-width: 92%;
+        max-height: 80vh;
+        object-fit: contain;
+        border: 2px solid var(--card-border);
+        border-radius: 10px;
+    }
+
+    .close-zoom {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #f1f1f1;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .close-zoom:hover {
+        color: #bbb;
+    }
+
     .grid-footer {
         padding: 0.75rem 1rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
         font-size: 0.85rem;
         color: var(--text-secondary);
-        background: rgba(0, 0, 0, 0.2);
+        background: var(--item-bg);
         border-top: 1px solid var(--card-border);
     }
 
@@ -126,7 +195,7 @@
 @section('content')
 <div class="page-header">
     <h1>Command Center</h1>
-    <p>Live Monitoring Seluruh Gerbang Tol Semarang</p>
+    <p>Live Monitoring 5 Gerbang Tol Kota Semarang</p>
 </div>
 
 <div class="grid-container">
@@ -144,6 +213,9 @@
         <div class="grid-video-wrapper">
             <img class="grid-video" src="http://localhost:8001/stream/{{ $camera->id }}" alt="CCTV Stream {{ $camera->name }}" 
                  onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=600&auto=format&fit=crop'; console.log('Stream offline for {{ $camera->name }}');">
+            <button type="button" class="zoom-btn" onclick="openZoomModal('http://localhost:8001/stream/{{ $camera->id }}', '{{ $camera->name }}')" data-tooltip="Perbesar Kamera" aria-label="Perbesar Kamera">
+                <i class="fa-solid fa-expand"></i>
+            </button>
         </div>
         <div class="grid-footer">
             <span><i class="fa-solid fa-location-dot"></i> {{ $camera->location }}</span>
@@ -152,11 +224,33 @@
     </div>
     @endforeach
 </div>
+
+<!-- Zoom Modal -->
+<div id="zoomModal" class="zoom-modal" onclick="if (event.target === this) closeZoomModal();">
+    <span class="close-zoom" onclick="closeZoomModal()">&times;</span>
+    <h3 id="zoomModalTitle" class="zoom-modal-title"></h3>
+    <img id="zoomedVideo" class="zoomed-video" src="" alt="Zoomed CCTV Stream">
+</div>
 @endsection
 
 @section('scripts')
 <script>
     const camerasData = @json($cameras);
+
+    function openZoomModal(src, name) {
+        document.getElementById('zoomModal').style.display = 'flex';
+        document.getElementById('zoomedVideo').src = src;
+        document.getElementById('zoomModalTitle').innerText = `Live CCTV - Gerbang Tol ${name}`;
+    }
+
+    function closeZoomModal() {
+        document.getElementById('zoomModal').style.display = 'none';
+        document.getElementById('zoomedVideo').src = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeZoomModal();
+    });
 
     function checkCameraStatus() {
         fetch('http://localhost:8001/status')
